@@ -1,62 +1,97 @@
-# Chess v1
+# ♟️ Chess v1
 
-A lightweight Java UCI chess engine written by Anirudh.
+**A fast, clean, standalone UCI chess engine built from scratch in pure Java — rated ~1467 CCRL Blitz Elo.**
 
-## Features
+![Language](https://img.shields.io/badge/Language-Java%2017%2B-orange?style=flat-square)
+![Protocol](https://img.shields.io/badge/Protocol-UCI-blue?style=flat-square)
+![Rating](https://img.shields.io/badge/CCRL%20Blitz-1467%20%C2%B1%2030%20Elo-brightgreen?style=flat-square)
+![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
 
-- **Board & Move Generation** (`Board`, `Move`, `MoveGenerator`, `Perft`): `8x8` board representation with full chess rules (promotions, en passant, castling, half-move clock, and perft utilities).
-- **Search** (`Search`): Iterative deepening negamax with alpha-beta pruning, triangular PV-first + MVV-LVA move ordering, quiescence search (with stand-pat, delta pruning, and check evasions), and clock-aware time management.
-- **Evaluation** (`Evaluator`): Tapered PeSTO middlegame/endgame piece-square tables blended by material phase.
-- **UCI Protocol** (`Uci`, `Main`): Supports `uci`, `isready`, `ucinewgame`, `position`, `go` (`wtime`, `btime`, `winc`, `binc`, `movetime`, `movestogo`, `depth`, `infinite`), `stop`, and `quit`.
+---
 
-## Quick Start
+## About the Engine
 
-### Option 1: Prebuilt Downloads (Recommended — No Java Required for Native Binaries)
+**Chess v1** is a lightweight, zero-dependency chess engine written by Anirudh. It follows all standard rules of chess (including castling, en passant, promotions, stalemate, checkmate, and the 50-move rule) and works smoothly with any modern chess app that supports the **UCI (Universal Chess Interface)** protocol.
 
-Download the file for your OS from the **Releases** page and load it directly in any UCI chess GUI (Arena, CuteChess, BanksiaGUI, Nibbler, Fastchess):
+### How Chess v1 Thinks
 
-- **Windows:** `chess-v1-windows-x64.exe`
-- **Linux (x64):** `chess-v1-linux-x64` (`chmod +x chess-v1-linux-x64`)
-- **macOS (Apple Silicon):** `chess-v1-macos-arm64` (`chmod +x chess-v1-macos-arm64`)
-- **Universal JAR (any OS with Java 17+):** `java -jar chess-v1.jar`
+1. **Smart Time & Depth Management (`Iterative Deepening`)**
+   Instead of guessing how deep to search, the engine thinks one depth at a time (`1, 2, 3, ...`) and watches your game clock (`wtime`, `btime`, `winc`, `binc`, `movetime`). It stops cleanly when its time budget is up and always keeps the best move from the last completed search.
 
-### Option 2: Run From Source (Requires Java JDK 17+)
+2. **Sharp Move Ordering (`PV-First + MVV-LVA`)**
+   Alpha-beta pruning works best when strong moves are checked first. Chess v1 searches the best line from the previous depth first, followed by promotions and winning captures (Most Valuable Victim – Least Valuable Attacker), cutting down wasted search work.
 
-Both launchers automatically compile `src/` on the first run and start the UCI loop:
+3. **Tactical Safety (`Quiescence Search`)**
+   At the end of its main search, the engine does not stop blindly in the middle of a trade. It keeps checking captures, promotions, and check evasions until the board settles down—preventing simple blunders where a piece captures something defended.
 
-- **Windows:**
-  ```powershell
-  .\run.bat
-  ```
-- **Linux / macOS:**
-  ```bash
-  chmod +x run.sh
-  ./run.sh
-  ```
+4. **Balanced Positional Understanding (`Tapered PeSTO Evaluation`)**
+   Rather than just counting material, Chess v1 scores piece placement using tuned **PeSTO** middlegame and endgame tables. It smoothly transitions its priorities as pieces come off the board—protecting the king and developing pieces early, then pushing passed pawns and activating the king in the endgame.
 
-You can also point any UCI chess GUI directly to `run.bat` (Windows) or `run.sh` (Linux/macOS).
+5. **Clean Board & Rule Verification (`Perft`)**
+   Built on a clear `8×8` board representation with full FEN support and a built-in `Perft` move-generation verifier.
 
-## Manual Build & Runnable JAR
+---
 
-Compile manually:
+## Verified Playing Strength
 
-```bash
-javac -d out src/*.java
-java -cp out Main
+Tested in a **420-game blitz gauntlet** (`30s + 0.5s` increment via `fastchess` and `Ordo`) against calibrated CCRL Blitz engines—with **0 crashes, 0 timeouts, and 0 illegal moves**:
+
+| Opponent | CCRL Blitz Rating | Chess v1 Score | W / D / L |
+| :--- | :---: | :---: | :---: |
+| **MinimalChess 0.2** | 908 | **140.0 / 140** (100.0%) | 140 / 0 / 0 |
+| **MinimalChess 0.3** | 1425 | **73.0 / 140** (52.1%) | 44 / 58 / 38 |
+| **Shallow Blue 2.0.0** | 1579 | **54.0 / 140** (38.6%) | 28 / 52 / 60 |
+
+* **Overall Anchored Rating:** **`1467.1 ± 30.1` Elo** (`267.0 / 420`, `63.6%`)
+* **Strict On-Board Rating:** **`1462.3 ± 33.4` Elo** (excluding 4 promotion-format forfeits by MinimalChess 0.3)
+
+---
+
+## Easy Setup (Windows, Mac & Linux)
+
+No coding, no setup commands, and no extra installs needed.
+
+1. **Download** the file for your computer from the [**Releases**](../../releases) page:
+   - **Windows:** `chess-v1-windows-x64.exe`
+   - **Mac (Apple Silicon):** `chess-v1-macos-arm64`
+   - **Linux (x64):** `chess-v1-linux-x64`
+2. *(Mac & Linux only)* Allow the file to run by opening Terminal in your download folder and running:
+   ```bash
+   chmod +x chess-v1-*
+   ```
+3. **Add to your chess app** (such as **En Croissant**, **Arena**, **CuteChess**, **BanksiaGUI**, or **Lucas Chess**):
+   - Open **Engines** → **Add Engine** → choose the file you downloaded.
+   - Start playing or analyzing.
+
+---
+
+## Supported UCI Commands
+
+| Command | Support |
+| :--- | :--- |
+| `uci`, `isready`, `ucinewgame`, `quit` | Full |
+| `position startpos` / `position fen ...` + `moves` | Full |
+| `go` (`wtime`, `btime`, `winc`, `binc`, `movetime`, `movestogo`, `depth`, `infinite`) | Full |
+| `stop` | Full |
+
+---
+
+## Project Structure
+
+```text
+src/
+ ├── Main.java           # Program entry point
+ ├── Uci.java            # UCI protocol & clock management
+ ├── Board.java          # 8x8 board state & FEN parser
+ ├── Move.java           # Move data & UCI notation
+ ├── MoveGenerator.java  # Legal moves, captures, castling & en passant
+ ├── Search.java         # Iterative deepening, alpha-beta & quiescence search
+ ├── Evaluator.java      # Tapered PeSTO middlegame/endgame evaluation
+ └── Perft.java          # Move-generation node counter & verification
 ```
 
-Package as a cross-platform runnable JAR:
-
-```bash
-jar --create --file chess-v1.jar --main-class Main -C out .
-java -jar chess-v1.jar
-```
-
-## Strength
-
-Tested in a 420-game `fastchess` gauntlet (`tc=30+0.5`) against CCRL Blitz anchors (`MinimalChess 0.2`, `MinimalChess 0.3`, `Shallow Blue 2.0.0`):
-- **Ordo Rating:** `1467.1 ± 30.1` CCRL Blitz Elo (`267.0 / 420`, `63.6%`; `1462.3 ± 33.4` across 416 clean on-board games).
+---
 
 ## License
 
-MIT License — see [LICENSE](LICENSE).
+Licensed under the [MIT License](LICENSE).
