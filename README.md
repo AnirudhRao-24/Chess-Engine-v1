@@ -1,11 +1,14 @@
-# ♟️ Chess v1
-
-**A fast, clean, standalone UCI chess engine built from scratch in pure Java — rated ~1467 CCRL Blitz Elo.**
-
-![Language](https://img.shields.io/badge/Language-Java%2017%2B-orange?style=flat-square)
-![Protocol](https://img.shields.io/badge/Protocol-UCI-blue?style=flat-square)
-![Rating](https://img.shields.io/badge/CCRL%20Blitz-1467%20%C2%B1%2030%20Elo-brightgreen?style=flat-square)
-![License](https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square)
+<div align="center">
+  <img src="assets/logo.png" alt="Chess v1 Logo" width="140" />
+  <h1>Chess v1</h1>
+  <p><strong>A fast, clean, standalone UCI chess engine built from scratch in pure Java — rated ~1467 CCRL Blitz Elo.</strong></p>
+  <p>
+    <img src="https://img.shields.io/badge/Language-Java%2017%2B-orange?style=flat-square" alt="Language" />
+    <img src="https://img.shields.io/badge/Protocol-UCI-blue?style=flat-square" alt="Protocol" />
+    <img src="https://img.shields.io/badge/CCRL%20Blitz-1467%20%C2%B1%2030%20Elo-brightgreen?style=flat-square" alt="Rating" />
+    <img src="https://img.shields.io/badge/License-MIT-lightgrey?style=flat-square" alt="License" />
+  </p>
+</div>
 
 ---
 
