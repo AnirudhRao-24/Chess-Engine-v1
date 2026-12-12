@@ -68,15 +68,29 @@ jobs:
           mkdir -p out dist
           javac -d out src/*.java
 
-      - name: Build native executable
+      - name: Build native executable (Unix)
+        if: matrix.os != 'windows-latest'
         shell: bash
         run: |
           native-image -O2 -cp out -o "dist/${{ matrix.name }}" Main
 
-      - name: Smoke test native executable
+      - name: Build native executable (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: cmd
+        run: |
+          native-image -O2 -cp out -o dist\${{ matrix.name }} Main
+
+      - name: Smoke test native executable (Unix)
+        if: matrix.os != 'windows-latest'
         shell: bash
         run: |
           printf "uci\nposition startpos\ngo depth 3\nquit\n" | "./dist/${{ matrix.file }}"
+
+      - name: Smoke test native executable (Windows)
+        if: matrix.os == 'windows-latest'
+        shell: pwsh
+        run: |
+          @("uci", "position startpos", "go depth 3", "quit") | & ".\dist\${{ matrix.file }}"
 
       - uses: actions/upload-artifact@v4
         with:
